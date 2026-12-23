@@ -1,0 +1,27 @@
+{
+  "name": "krikbuzz-live",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Real-time AI cricket match centre for India AI Open Round 2",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/contract.test.js test/load.test.js",
+    "test:contract": "node --test test/contract.test.js",
+    "test:load": "node --test test/load.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "redis": "^4.7.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
