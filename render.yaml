@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: krikbuzz-live
+    name: naveen-krikbuzz-live
     runtime: node
     plan: free
     buildCommand: npm install
