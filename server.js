@@ -74,6 +74,7 @@ function serializeMatchSummary(match) {
   return {
     id: match.id,
     category: match.category || "t20",
+    division: match.division || "mens",
     name: match.name,
     homeTeam: match.homeTeam || match.battingTeam,
     awayTeam: match.awayTeam || match.bowlingTeam,
@@ -274,7 +275,7 @@ app.get("/api/matches/:id/balls", matchOr404, (req, res) => {
   res.json({ balls });
 });
 
-app.get("/api/matches/:id/scorecard", matchOr404, (req, res) => {
+app.get("/api/matches/:id/scorecard", authenticate, matchOr404, (req, res) => {
   res.json({
     scorecard: computeScorecard(req.match),
     batting: computeBattingStats(req.match),

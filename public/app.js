@@ -55,7 +55,8 @@
     externalMatches: [],
     simMatches: [],
     providerName: null,
-    selectedFormat: "all"
+    selectedFormat: "all",
+    selectedDivision: "all"
   };
 
   const $ = (id) => document.getElementById(id);
@@ -487,21 +488,44 @@
   function detectMatchCategory(m) {
     if (m.category) return String(m.category).toLowerCase();
     const raw = `${m.matchType || ""} ${m.format || ""} ${m.series || ""} ${m.name || ""}`.toLowerCase();
-    if (raw.includes("ipl") || raw.includes("indian premier")) return "ipl";
+    if (raw.includes("u19") || raw.includes("under-19") || raw.includes("under 19")) return "u19";
+    if (raw.includes("ipl") || raw.includes("wpl") || raw.includes("indian premier")) return "ipl";
     if (raw.includes("test")) return "test";
     if (raw.includes("odi")) return "odi";
     return "t20";
   }
 
+  function detectMatchDivision(m) {
+    if (m.division) return String(m.division).toLowerCase();
+    const raw = `${m.format || ""} ${m.series || ""} ${m.name || ""}`.toLowerCase();
+    if (raw.includes("u19") || raw.includes("under-19") || raw.includes("under 19")) return "u19";
+    if (raw.includes("women") || raw.includes("wt20") || raw.includes("wpl")) return "womens";
+    return "mens";
+  }
+
+  function divisionLabel(div) {
+    if (div === "womens") return "Women's";
+    if (div === "u19") return "Under-19";
+    return "Men's";
+  }
+
   function updateFormatCounts(simMatches, externalMatches) {
-    const counts = { all: 0, ipl: 0, t20: 0, odi: 0, test: 0 };
+    const counts = { all: 0, ipl: 0, t20: 0, odi: 0, test: 0, u19: 0 };
+    const divCounts = { all: 0, mens: 0, womens: 0, u19: 0 };
     for (const m of [...externalMatches, ...simMatches]) {
       const cat = detectMatchCategory(m);
+      const div = detectMatchDivision(m);
       counts.all += 1;
+      divCounts.all += 1;
       if (counts[cat] !== undefined) counts[cat] += 1;
+      if (divCounts[div] !== undefined) divCounts[div] += 1;
     }
     for (const [key, val] of Object.entries(counts)) {
       const node = document.querySelector(`.format-count[data-count="${key}"]`);
+      if (node) node.textContent = String(val);
+    }
+    for (const [key, val] of Object.entries(divCounts)) {
+      const node = document.querySelector(`.division-count[data-div-count="${key}"]`);
       if (node) node.textContent = String(val);
     }
   }
@@ -517,19 +541,26 @@
     list.textContent = "";
 
     const fmt = state.selectedFormat;
-    const filteredExternal = externalMatches.filter(
-      (m) => fmt === "all" || detectMatchCategory(m) === fmt
-    );
-    const filteredSim = simMatches.filter(
-      (m) => fmt === "all" || detectMatchCategory(m) === fmt
-    );
+    const divFilter = state.selectedDivision;
+    const matchesFilter = (m) => {
+      const fmtOk = fmt === "all" || detectMatchCategory(m) === fmt;
+      const divOk = divFilter === "all" || detectMatchDivision(m) === divFilter;
+      return fmtOk && divOk;
+    };
+
+    const filteredExternal = externalMatches.filter(matchesFilter);
+    const filteredSim = simMatches.filter(matchesFilter);
 
     const totalAll = simMatches.length + externalMatches.length;
     const showingCount = filteredExternal.length + filteredSim.length;
-    const sectionLabel = fmt === "all" ? "worldwide" : fmt.toUpperCase();
+    const sectionParts = [];
+    if (divFilter !== "all") sectionParts.push(divisionLabel(divFilter));
+    if (fmt !== "all") sectionParts.push(fmt.toUpperCase());
+    const sectionLabel = sectionParts.length ? sectionParts.join(" · ") : "worldwide";
+
     badge.textContent = providerName
-      ? `${showingCount} of ${totalAll} ${sectionLabel} matches (${providerName.toUpperCase()} + Match Centre) · tap any match to watch`
-      : `${showingCount} ${sectionLabel} match${showingCount === 1 ? "" : "es"} live · tap any match to open`;
+      ? `${showingCount} of ${totalAll} ${sectionLabel} matches (${providerName.toUpperCase()} + Match Centre) · tap any row to watch`
+      : `${showingCount} ${sectionLabel} match${showingCount === 1 ? "" : "es"} live · tap any row to open`;
 
     if (showingCount === 0) {
       list.appendChild(
@@ -538,72 +569,82 @@
       return;
     }
 
-    // External real-provider matches (when API key is configured in .env)
-    for (const m of filteredExternal.slice(0, 8)) {
+    // External real-provider matches row by row (when API key is configured)
+    for (const m of filteredExternal.slice(0, 10)) {
       const cat = detectMatchCategory(m);
-      const card = el("div", `live-match-card ${m.state || ""}`);
-      const top = el("div", "live-match-top");
-      const badges = el("span", "");
+      const div = detectMatchDivision(m);
+      const row = el("div", `live-match-row ${m.state || ""}`);
+
+      const main = el("div", "row-main");
+      const badges = el("div", "row-badges");
       badges.appendChild(el("span", `state-pill ${m.state || ""}`, m.state || "match"));
-      badges.appendChild(document.createTextNode(" "));
       badges.appendChild(el("span", "category-tag", cat.toUpperCase()));
-      top.appendChild(badges);
-      top.appendChild(el("span", "muted", `${m.matchType || "MATCH"} · ${String(m.provider || "").toUpperCase()}`));
-      card.appendChild(top);
-      card.appendChild(el("h3", "live-match-title", m.name));
+      badges.appendChild(el("span", "division-tag", divisionLabel(div)));
+      main.appendChild(badges);
+      main.appendChild(el("h3", "live-match-title", m.name));
+      if (m.venue) main.appendChild(el("p", "live-match-venue", m.venue));
+      row.appendChild(main);
+
+      const scoreCol = el("div", "row-score");
       if (Array.isArray(m.scores) && m.scores.length > 0) {
-        const scoresWrap = el("div", "live-match-scores");
         for (const s of m.scores) {
-          const row = el("div", "live-score-row");
-          row.appendChild(el("span", "muted", s.inning));
-          row.appendChild(el("strong", "", `${s.runs}/${s.wickets} (${s.overs})`));
-          scoresWrap.appendChild(row);
+          const line = el("div", "live-score-row");
+          line.appendChild(el("span", "muted", s.inning));
+          line.appendChild(el("strong", "", `${s.runs}/${s.wickets} (${s.overs})`));
+          scoreCol.appendChild(line);
         }
-        card.appendChild(scoresWrap);
       }
-      if (m.status) card.appendChild(el("p", "live-match-status", m.status));
-      if (m.venue) card.appendChild(el("p", "live-match-venue", m.venue));
-      list.appendChild(card);
+      if (m.status) scoreCol.appendChild(el("p", "live-match-status", m.status));
+      row.appendChild(scoreCol);
+
+      const action = el("div", "row-action");
+      action.appendChild(el("span", "muted small", String(m.provider || "").toUpperCase()));
+      row.appendChild(action);
+      list.appendChild(row);
     }
 
-    // Interactive worldwide live Match Centre matches
+    // Interactive worldwide live Match Centre rows
     for (const m of filteredSim) {
       const cat = detectMatchCategory(m);
+      const div = detectMatchDivision(m);
       const isSelected = m.id === state.matchId;
-      const btn = el("button", `live-match-card live${isSelected ? " selected" : ""}`);
+      const btn = el("button", `live-match-row live${isSelected ? " selected" : ""}`);
       btn.type = "button";
       btn.setAttribute("aria-pressed", String(isSelected));
       btn.addEventListener("click", () => switchMatch(m.id));
 
-      const top = el("div", "live-match-top");
-      const leftTags = el("span", "");
-      leftTags.appendChild(el("span", "state-pill live", "LIVE"));
-      leftTags.appendChild(document.createTextNode(" "));
-      leftTags.appendChild(el("span", "category-tag", cat.toUpperCase()));
-      top.appendChild(leftTags);
-      top.appendChild(
-        isSelected
-          ? el("span", "watching-tag", "Watching")
-          : el("span", "muted", (m.format || "T20I").split("·")[0].trim())
+      const main = el("div", "row-main");
+      const badges = el("div", "row-badges");
+      badges.appendChild(el("span", "state-pill live", "LIVE"));
+      badges.appendChild(el("span", "category-tag", cat.toUpperCase()));
+      badges.appendChild(el("span", "division-tag", divisionLabel(div)));
+      main.appendChild(badges);
+      main.appendChild(el("h3", "live-match-title", m.name));
+      if (m.venue) main.appendChild(el("p", "live-match-venue", m.venue));
+      btn.appendChild(main);
+
+      const scoreCol = el("div", "row-score");
+      scoreCol.appendChild(
+        el("span", "muted small", `${m.scorecard.battingTeam} · Innings ${m.innings}`)
       );
-      btn.appendChild(top);
-
-      btn.appendChild(el("h3", "live-match-title", m.name));
-
-      const scoresWrap = el("div", "live-match-scores");
-      const row = el("div", "live-score-row");
-      row.appendChild(el("span", "muted", `${m.scorecard.battingTeam} (Inn ${m.innings})`));
-      row.appendChild(
-        el("strong", "", `${m.scorecard.runs}/${m.scorecard.wickets} (${m.scorecard.overs})`)
+      scoreCol.appendChild(
+        el("strong", "", `${m.scorecard.runs}/${m.scorecard.wickets} (${m.scorecard.overs} ov)`)
       );
-      scoresWrap.appendChild(row);
-      btn.appendChild(scoresWrap);
-
       const statusLine = m.target && m.innings === 2
         ? `Target ${m.target} · Need ${m.scorecard.runsNeeded} off ${m.scorecard.remainingBalls}b`
         : `RR ${m.scorecard.runRate} · ${m.scorecard.striker || ""}`;
-      btn.appendChild(el("p", "live-match-status", statusLine));
-      if (m.venue) btn.appendChild(el("p", "live-match-venue", m.venue));
+      scoreCol.appendChild(el("p", "live-match-status", statusLine));
+      btn.appendChild(scoreCol);
+
+      const action = el("div", "row-action");
+      action.appendChild(
+        isSelected
+          ? el("span", "watching-tag", "Watching")
+          : el("span", "btn-outline small", "Open Match")
+      );
+      action.appendChild(el("span", "muted small", (m.format || "T20I").split("·")[0].trim()));
+      btn.appendChild(action);
+
       list.appendChild(btn);
     }
   }
@@ -1085,11 +1126,23 @@
 
   $("refresh-live-btn").addEventListener("click", () => loadRealLiveMatches(true));
 
-  // Cricket format section tabs: All, IPL, T20, ODI, Test
+  // Cricket format & division section tabs
   document.querySelectorAll(".format-pill").forEach((pill) => {
     pill.addEventListener("click", () => {
       state.selectedFormat = pill.dataset.format || "all";
       document.querySelectorAll(".format-pill").forEach((p) => {
+        const active = p === pill;
+        p.classList.toggle("active", active);
+        p.setAttribute("aria-selected", String(active));
+      });
+      renderWorldwideMatches(state.simMatches, state.externalMatches, state.providerName);
+    });
+  });
+
+  document.querySelectorAll(".division-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      state.selectedDivision = pill.dataset.division || "all";
+      document.querySelectorAll(".division-pill").forEach((p) => {
         const active = p === pill;
         p.classList.toggle("active", active);
         p.setAttribute("aria-selected", String(active));

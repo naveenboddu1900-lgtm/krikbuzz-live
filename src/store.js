@@ -210,6 +210,84 @@ const TEAMS = {
     "Mitchell Starc",
     "Harshit Rana",
     "Varun Chakaravarthy"
+  ],
+  "India U19": [
+    "Vaibhav Suryavanshi",
+    "Ayush Mhatre",
+    "Andre Siddarth",
+    "Mohamed Amaan",
+    "KP Karthikeya",
+    "Nikhil Kumar",
+    "Harvansh Singh",
+    "Kiran Chormale",
+    "Samarth Nagaraj",
+    "Yudhajit Guha",
+    "Chetan Sharma"
+  ],
+  "Australia U19": [
+    "Sam Konstas",
+    "Harry Dixon",
+    "Hugh Weibgen",
+    "Harjas Singh",
+    "Ryan Hicks",
+    "Lachlan Aitken",
+    "Raf MacMillan",
+    "Charlie Anderson",
+    "Tom Straker",
+    "Mahli Beardman",
+    "Callum Vidler"
+  ],
+  "England U19": [
+    "Theo Wylie",
+    "Ben McKinney",
+    "Noah Thain",
+    "Hamza Shaikh",
+    "Luc Benkenstein",
+    "Haydon Mustard",
+    "Charlie Allison",
+    "Farhan Ahmed",
+    "Tazeem Ali",
+    "Eddie Jack",
+    "Sebastian Morgan"
+  ],
+  "South Africa U19": [
+    "Lhuan-dre Pretorius",
+    "Steve Stolk",
+    "David Teeger",
+    "Richard Seletswane",
+    "Dewan Marais",
+    "Juan James",
+    "Romashan Pillay",
+    "Riley Norton",
+    "Tristan Luus",
+    "Kwena Maphaka",
+    "Ntando Zuma"
+  ],
+  "Mumbai Indians Women": [
+    "Hayley Matthews",
+    "Yastika Bhatia",
+    "Nat Sciver-Brunt",
+    "Harmanpreet Kaur",
+    "Amelia Kerr",
+    "Pooja Vastrakar",
+    "Amanjot Kaur",
+    "S Sajana",
+    "Shabnim Ismail",
+    "Saika Ishaque",
+    "Jintimani Kalita"
+  ],
+  "RCB Women": [
+    "Smriti Mandhana",
+    "Sophie Devine",
+    "Ellyse Perry",
+    "Richa Ghosh",
+    "Georgia Wareham",
+    "Shreyanka Patil",
+    "Sophie Molineux",
+    "Asha Sobhana",
+    "Renuka Singh",
+    "Ekta Bisht",
+    "Kate Cross"
   ]
 };
 
@@ -229,13 +307,20 @@ const BOWLERS = {
   "Chennai Super Kings": ["Deepak Chahar", "Matheesha Pathirana", "Ravindra Jadeja", "Maheesh Theekshana", "Tushar Deshpande"],
   "Mumbai Indians": ["Jasprit Bumrah", "Hardik Pandya", "Gerald Coetzee", "Piyush Chawla", "Akash Madhwal"],
   "Royal Challengers": ["Mohammed Siraj", "Yash Dayal", "Lockie Ferguson", "Glenn Maxwell", "Karn Sharma"],
-  "Kolkata Knight Riders": ["Mitchell Starc", "Sunil Narine", "Varun Chakaravarthy", "Andre Russell", "Harshit Rana"]
+  "Kolkata Knight Riders": ["Mitchell Starc", "Sunil Narine", "Varun Chakaravarthy", "Andre Russell", "Harshit Rana"],
+  "India U19": ["Yudhajit Guha", "Chetan Sharma", "Samarth Nagaraj", "Kiran Chormale", "KP Karthikeya"],
+  "Australia U19": ["Callum Vidler", "Mahli Beardman", "Tom Straker", "Charlie Anderson", "Raf MacMillan"],
+  "England U19": ["Farhan Ahmed", "Eddie Jack", "Tazeem Ali", "Sebastian Morgan", "Luc Benkenstein"],
+  "South Africa U19": ["Kwena Maphaka", "Tristan Luus", "Riley Norton", "Ntando Zuma", "Juan James"],
+  "Mumbai Indians Women": ["Shabnim Ismail", "Nat Sciver-Brunt", "Amelia Kerr", "Saika Ishaque", "Pooja Vastrakar"],
+  "RCB Women": ["Renuka Singh", "Ellyse Perry", "Sophie Molineux", "Shreyanka Patil", "Georgia Wareham"]
 };
 
 const MATCH_CATALOG = [
   {
     id: "demo",
     category: "t20",
+    division: "mens",
     homeTeam: "India",
     awayTeam: "Australia",
     format: "T20I · Live Sim",
@@ -246,6 +331,7 @@ const MATCH_CATALOG = [
   {
     id: "csk-vs-mi",
     category: "ipl",
+    division: "mens",
     homeTeam: "Chennai Super Kings",
     awayTeam: "Mumbai Indians",
     format: "IPL · Live Sim",
@@ -256,6 +342,7 @@ const MATCH_CATALOG = [
   {
     id: "rcb-vs-kkr",
     category: "ipl",
+    division: "mens",
     homeTeam: "Royal Challengers",
     awayTeam: "Kolkata Knight Riders",
     format: "IPL · Live Sim",
@@ -264,8 +351,53 @@ const MATCH_CATALOG = [
     oversPerInnings: 20
   },
   {
+    id: "ind-u19-vs-aus-u19",
+    category: "u19",
+    division: "u19",
+    homeTeam: "India U19",
+    awayTeam: "Australia U19",
+    format: "U19 ODI · Live Sim",
+    series: "ICC Under-19 World Cup",
+    venue: "Willowmoore Park, Benoni",
+    oversPerInnings: 50
+  },
+  {
+    id: "eng-u19-vs-sa-u19",
+    category: "u19",
+    division: "u19",
+    homeTeam: "England U19",
+    awayTeam: "South Africa U19",
+    format: "U19 T20 · Live Sim",
+    series: "Under-19 Tri-Series",
+    venue: "Newlands, Cape Town",
+    oversPerInnings: 20
+  },
+  {
+    id: "indw-vs-ausw",
+    category: "t20",
+    division: "womens",
+    homeTeam: "India Women",
+    awayTeam: "Australia Women",
+    format: "WT20I · Live Sim",
+    series: "Women's Champions T20 Series",
+    venue: "Wankhede Stadium, Mumbai",
+    oversPerInnings: 20
+  },
+  {
+    id: "miw-vs-rcbw",
+    category: "ipl",
+    division: "womens",
+    homeTeam: "Mumbai Indians Women",
+    awayTeam: "RCB Women",
+    format: "WPL · Live Sim",
+    series: "Women's Premier League",
+    venue: "Brabourne Stadium, Mumbai",
+    oversPerInnings: 20
+  },
+  {
     id: "eng-vs-sa",
     category: "odi",
+    division: "mens",
     homeTeam: "England",
     awayTeam: "South Africa",
     format: "ODI · Live Sim",
@@ -276,6 +408,7 @@ const MATCH_CATALOG = [
   {
     id: "ban-vs-afg",
     category: "odi",
+    division: "mens",
     homeTeam: "Bangladesh",
     awayTeam: "Afghanistan",
     format: "ODI · Live Sim",
@@ -286,6 +419,7 @@ const MATCH_CATALOG = [
   {
     id: "pak-vs-nz",
     category: "t20",
+    division: "mens",
     homeTeam: "Pakistan",
     awayTeam: "New Zealand",
     format: "T20I · Live Sim",
@@ -296,6 +430,7 @@ const MATCH_CATALOG = [
   {
     id: "wi-vs-sl",
     category: "t20",
+    division: "mens",
     homeTeam: "West Indies",
     awayTeam: "Sri Lanka",
     format: "T20I · Live Sim",
@@ -304,18 +439,9 @@ const MATCH_CATALOG = [
     oversPerInnings: 20
   },
   {
-    id: "indw-vs-ausw",
-    category: "t20",
-    homeTeam: "India Women",
-    awayTeam: "Australia Women",
-    format: "WT20I · Live Sim",
-    series: "Women's Champions T20 Series",
-    venue: "Wankhede Stadium, Mumbai",
-    oversPerInnings: 20
-  },
-  {
     id: "ind-vs-eng-test",
     category: "test",
+    division: "mens",
     homeTeam: "India",
     awayTeam: "England",
     format: "TEST · Live Sim",
@@ -326,6 +452,7 @@ const MATCH_CATALOG = [
   {
     id: "aus-vs-sa-test",
     category: "test",
+    division: "mens",
     homeTeam: "Australia",
     awayTeam: "South Africa",
     format: "TEST · Live Sim",
@@ -341,6 +468,7 @@ function createMatch(spec) {
   return {
     id: spec.id,
     category: spec.category || "t20",
+    division: spec.division || "mens",
     name: `${spec.homeTeam} vs ${spec.awayTeam}`,
     homeTeam: spec.homeTeam,
     awayTeam: spec.awayTeam,
@@ -390,6 +518,7 @@ function normalizeMatch(match, spec) {
   const fresh = spec ? createMatch(spec) : createDemoMatch();
   const merged = { ...fresh, ...match };
   merged.category = merged.category || spec?.category || "t20";
+  merged.division = merged.division || spec?.division || "mens";
   merged.homeTeam = merged.homeTeam || spec?.homeTeam || "India";
   merged.awayTeam = merged.awayTeam || spec?.awayTeam || "Australia";
   merged.venue = merged.venue || spec?.venue || "International Stadium";

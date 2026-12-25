@@ -99,33 +99,52 @@
 
       <!-- Authenticated Match Centre Content -->
       <div id="match-app" class="hidden">
-        <!-- Worldwide Live Cricket Matches Switcher with Format Sections -->
+        <!-- Worldwide Live Cricket Matches Switcher (Row by Row + Format & Division Sections) -->
         <section class="panel real-matches-panel" aria-labelledby="real-matches-heading">
           <div class="panel-header">
             <div>
               <h2 id="real-matches-heading">Worldwide live matches</h2>
-              <span id="live-provider-badge" class="muted small">10 live matches · tap any match to open</span>
+              <span id="live-provider-badge" class="muted small">13 live matches · tap any row to open</span>
             </div>
             <button id="refresh-live-btn" class="btn-outline" type="button">Refresh</button>
           </div>
-          <nav class="format-bar" role="tablist" aria-label="Filter matches by cricket format">
-            <button class="format-pill active" role="tab" aria-selected="true" data-format="all" type="button">
-              All <span class="format-count" data-count="all">0</span>
-            </button>
-            <button class="format-pill" role="tab" aria-selected="false" data-format="ipl" type="button">
-              IPL <span class="format-count" data-count="ipl">0</span>
-            </button>
-            <button class="format-pill" role="tab" aria-selected="false" data-format="t20" type="button">
-              T20 <span class="format-count" data-count="t20">0</span>
-            </button>
-            <button class="format-pill" role="tab" aria-selected="false" data-format="odi" type="button">
-              ODI <span class="format-count" data-count="odi">0</span>
-            </button>
-            <button class="format-pill" role="tab" aria-selected="false" data-format="test" type="button">
-              Test <span class="format-count" data-count="test">0</span>
-            </button>
-          </nav>
-          <div id="real-matches-list" class="real-matches-grid" aria-live="polite">
+          <div class="filters-stack">
+            <nav class="format-bar" role="tablist" aria-label="Filter matches by cricket format">
+              <button class="format-pill active" role="tab" aria-selected="true" data-format="all" type="button">
+                All <span class="format-count" data-count="all">0</span>
+              </button>
+              <button class="format-pill" role="tab" aria-selected="false" data-format="ipl" type="button">
+                IPL / WPL <span class="format-count" data-count="ipl">0</span>
+              </button>
+              <button class="format-pill" role="tab" aria-selected="false" data-format="t20" type="button">
+                T20 <span class="format-count" data-count="t20">0</span>
+              </button>
+              <button class="format-pill" role="tab" aria-selected="false" data-format="odi" type="button">
+                ODI <span class="format-count" data-count="odi">0</span>
+              </button>
+              <button class="format-pill" role="tab" aria-selected="false" data-format="test" type="button">
+                Test <span class="format-count" data-count="test">0</span>
+              </button>
+              <button class="format-pill" role="tab" aria-selected="false" data-format="u19" type="button">
+                Under-19 <span class="format-count" data-count="u19">0</span>
+              </button>
+            </nav>
+            <nav class="division-bar" role="tablist" aria-label="Filter matches by Men's, Women's, or Under-19">
+              <button class="division-pill active" role="tab" aria-selected="true" data-division="all" type="button">
+                All Teams <span class="division-count" data-div-count="all">0</span>
+              </button>
+              <button class="division-pill" role="tab" aria-selected="false" data-division="mens" type="button">
+                Men's <span class="division-count" data-div-count="mens">0</span>
+              </button>
+              <button class="division-pill" role="tab" aria-selected="false" data-division="womens" type="button">
+                Women's <span class="division-count" data-div-count="womens">0</span>
+              </button>
+              <button class="division-pill" role="tab" aria-selected="false" data-division="u19" type="button">
+                Under-19 <span class="division-count" data-div-count="u19">0</span>
+              </button>
+            </nav>
+          </div>
+          <div id="real-matches-list" class="real-matches-rows" aria-live="polite">
             <div class="skeleton-line"></div>
             <div class="skeleton-line"></div>
             <div class="skeleton-line"></div>
