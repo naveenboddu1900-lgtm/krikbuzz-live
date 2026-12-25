@@ -489,9 +489,16 @@ async function start() {
   });
 
   if (config.enableSimulator) {
+    let tick = 0;
     simulatorTimer = setInterval(() => {
+      tick += 1;
+      const hasWatchers = wsHub && wsHub.connectedCount() > 0;
       for (const match of store.listMatches()) {
-        emitBallAndSideEffects(match);
+        // Always keep "demo" ticking every interval per Round 2 contract;
+        // throttle other matches when no fans are connected to conserve cloud resources.
+        if (match.id === "demo" || hasWatchers || tick % 6 === 0) {
+          emitBallAndSideEffects(match);
+        }
       }
     }, config.ballIntervalMs);
   }
