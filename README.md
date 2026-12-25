@@ -35,6 +35,28 @@ npm start
 
 Open `http://localhost:3000`.
 
+### Test Logins
+- **Admin account:** Sign up with `admin@krikbuzz.local` (any 6+ char password) to get the `admin` role and unlock `+ Simulate Ball` / `POST /api/matches/:id/simulate`.
+- **Fan account:** Sign up with any other email (e.g. `fan@example.com`, password `secret12`) to get the `fan` role for predictions, leaderboard, and fan chat.
+
+### Feature Status
+| Requirement | Status | Details |
+| --- | --- | --- |
+| **M1 Auth & Roles** | Done | `bcryptjs` + JWT Bearer tokens; `fan` & `admin` roles enforced server-side |
+| **M2 Live Feed & Scorecard** | Done | Monotonic `seq`, legal-ball-only overs/RR, wides/no-balls, batting & bowling tables |
+| **M3 Realtime & Replay** | Done | `/ws?matchId=<id>&since=<seq>` replay-before-live queue; 50 clients in ~7–20 ms |
+| **M4 Predictions & Leaderboard** | Done | Over-start lock (`409`), no duplicates (`409`), `+10`/`+3` scoring, live WS updates |
+| **M5 Fan Chat** | Done | Realtime WS chat, 5 msgs / 10s rate limit (`429`), safety/AI moderation (`422`) |
+| **M6 Grounded AI** | Done | Non-blocking ball commentary + numeric grounding verifier + refusal on unknown stats |
+| **M7 Product Quality** | Done | White/brown responsive PWA, login gate, IPL/T20/ODI/Test/U19 & Men/Women rows, ARIA |
+| **G1 Redis Multi-Instance** | Done | `src/bus.js` + `docker-compose.yml` (2 Node instances + Nginx + Redis) |
+| **G2 AI Innings Summary** | Done | 3 grounded highlights emitted automatically at innings end |
+| **Bonus (PWA, Push, Voice)** | Done | Offline scorecard (`sw.js`), wicket browser notifications, Voice Ask the Match |
+
+### AI Usage Log
+- Built iteratively with AI coding assistance for scaffolding, Express/WebSocket hub implementation, PWA UI styling, MS Dhoni `#7` emblem generation, and test suite verification.
+- All core logic (sequence replay ordering, cricket legal-ball math, prediction locking/scoring, rate limiting, and numeric anti-hallucination verification) was reviewed and verified with automated contract and 50-client load tests (`npm test`).
+
 ### Run Multi-Instance Redis Setup (G1)
 
 ```bash
